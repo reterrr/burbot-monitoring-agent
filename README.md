@@ -2,8 +2,9 @@
 
 This repository owns the Firefox WebExtension code that claims Burbot
 monitoring jobs, opens isolated monitoring tabs, evaluates pinned SelectorTrees
-and uploads rendered DOM evidence and archives. The interactive Burbot extension
-and the headless image build from the same pinned source.
+and uploads rendered DOM evidence and archives. The Docker headless image runs the
+job worker. The interactive extension uses the shared selector and archive
+primitives for editing and replay.
 
 ## Build and test
 
@@ -31,15 +32,18 @@ permissions. Firefox removed the tab and contextual identity after the job.
 
 ## Container configuration
 
-Register the worker through Burbot's `POST /monitoring/agents/register` endpoint
-and use its issued Browser Agent token. Strict mode also requires the backend
-agent's Source assignments and a list of approved HTTPS website origins.
+Register the worker as an operator through Burbot's
+`POST /monitoring/agents/register` endpoint with
+`"capabilities": ["monitoring.jobs"]`. Use the issued token in the worker.
+Strict mode also requires the backend agent's Source assignments and approved
+HTTPS website origins. Existing agent tokens retain job access after the
+capability migration. The separate `snapshot.open` role is for a desktop viewer.
 
 | Environment variable | Value |
 | --- | --- |
 | `BURBOT_API_ORIGIN` | Browser-visible Burbot API origin |
 | `BURBOT_STORAGE_ORIGIN` | Browser-visible origin used for MinIO presigned uploads |
-| `BURBOT_MONITORING_AGENT_TOKEN` | Issued Browser Agent token |
+| `BURBOT_MONITORING_AGENT_TOKEN` | Issued `monitoring.jobs` token |
 | `BURBOT_MONITORING_AGENT_TOKEN_FILE` | Mounted token file as an alternative to the token environment variable |
 | `BURBOT_MONITORING_AGENT_MODE` | `strict` by default. Use `trusted` for a backend configured and enrolled in trusted mode |
 | `BURBOT_MONITORING_ALLOWED_ORIGINS` | Comma-separated approved HTTPS origins for strict mode |
@@ -83,12 +87,12 @@ git submodule update --init --recursive
 
 The consumers pin this repository at `packages/monitoring-agent`. To release a
 change, test and commit it here, then check out that commit in each submodule
-and commit each consumer's gitlink. The extension bundles the shared source
-directly and keeps its settings and snapshot replay in its desktop entry point.
+and commit each consumer's gitlink. The desktop extension bundles the shared
+utilities and keeps its viewer settings and replay in its own entry point.
 The SelectorTree resolver, portable types, validation, and ordering live here
 because capture and desktop editing use the same definitions and runtime.
 
 Run the disposable PostgreSQL/MinIO browser integration from the Burbot
 checkout. It covers both backend snapshot policies, lease recovery and blocked
-navigation. Its desktop option compares both Firefox builds and replays a
-headless archive. [Burbot monitoring guide](https://github.com/reterrr/burbot/blob/main/docs/monitoring.md)
+navigation. Its desktop option verifies role separation and replays a headless
+archive. [Burbot monitoring guide](https://github.com/reterrr/burbot/blob/main/docs/monitoring.md)

@@ -1,7 +1,7 @@
 import type { Settings } from "../shared/monitoring/contracts";
 
 export function agentFetch(
-  settings: Settings,
+  settings: Pick<Settings, "apiOrigin" | "agentToken">,
   endpoint: string,
   options: {
     method?: "GET" | "POST";

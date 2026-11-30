@@ -303,7 +303,9 @@ async function executeJob(
   }
 }
 
-export function installMonitoringAgent() {
+export function installMonitoringAgent(
+  readSettings?: () => Promise<Settings | undefined>,
+) {
   if (!browser.alarms || !browser.permissions) return;
   let busy = false;
   let reconfigure = false;
@@ -325,7 +327,8 @@ export function installMonitoringAgent() {
       const permitted = await browser.permissions.contains(monitoringAccess);
       await recoverContext();
       const storage = await browser.storage.local.get([settingsKey, outboxKey]);
-      if (!storage[settingsKey]?.enabled || !permitted) {
+      const stored = readSettings ? await readSettings() : storage[settingsKey];
+      if (!stored?.enabled || !permitted) {
         const pending = storage[outboxKey] as Outbox | undefined;
         if (pending?.fullArchive)
           await discardArchiveStage(pending.completion.leaseId).catch(
@@ -336,7 +339,7 @@ export function installMonitoringAgent() {
         await state("disabled");
         return;
       }
-      const settings = validateSettings(storage[settingsKey]);
+      const settings = validateSettings(stored);
       const agentScope = await sha256(
         new TextEncoder().encode(settings.agentToken),
       );
@@ -367,9 +370,9 @@ export function installMonitoringAgent() {
   }
 
   async function configure() {
-    const stored = (await browser.storage.local.get(settingsKey))[
-      settingsKey
-    ] as Settings | undefined;
+    const stored = readSettings
+      ? await readSettings()
+      : (await browser.storage.local.get(settingsKey))[settingsKey] as Settings | undefined;
     if (
       stored?.enabled &&
       (await browser.permissions.contains(monitoringAccess))

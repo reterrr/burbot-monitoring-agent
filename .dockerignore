@@ -1,0 +1,15 @@
+*
+!package.json
+!package-lock.json
+!src/
+!src/**
+!scripts/
+!scripts/**
+!headless/
+!headless/**
+!public/
+!public/monitoring-tab.html
+!docker/
+!docker/entrypoint.sh
+!docker/user.js
+!docker/policies.json

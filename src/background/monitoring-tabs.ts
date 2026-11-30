@@ -1,4 +1,4 @@
-import { uuid } from "../shared/monitoring/snapshot-delivery";
+import { uuid } from "../shared/monitoring/uuid";
 
 const contextKey = "burbotMonitoringContext";
 const contextPrefix = "Burbot monitoring ";

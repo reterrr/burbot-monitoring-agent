@@ -20,7 +20,7 @@ import {
   summarizeRecipe,
   summarizeVersion,
 } from "../shared/selectors/evaluation.js";
-import { ordered } from "../shared/selectors/repository";
+import { ordered } from "../shared/selectors/order";
 
 export { normalizeConsensusValue } from "../shared/selectors/evaluation.js";
 
